@@ -262,7 +262,8 @@ def write_tracking_video(source, out_path, tracker=None, fps=None, zones=None, f
 #   python src/visualize.py data/UCSDped2/Test/Test004 --fps 25   → sunum için hızlandırılmış
 #   python src/visualize.py data/UCSDped1/Test/Test011 --zones configs/zones/UCSDped1.json
 #   python src/visualize.py data/UCSDped1/Test/Test027 --zones configs/zones/UCSDped1.json \
-#       --events outputs/events/UCSDped1_Test027.csv
+#       --events outputs/UCSDped1/test/events/UCSDped1_Test027.csv
+#   Video: outputs/<veriseti>/<bölüm>/videos/<veriseti>_<klip>.mp4 (veri seti dışı: outputs/diger/videos/)
 if __name__ == "__main__":
     # argparse: komut satırını okur. sys.argv'yi elle ayrıştırmaktan daha güvenli ve
     # "python src/visualize.py --help" yazınca kullanım bilgisini kendisi gösterir.
@@ -276,8 +277,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     zones, frame_size = load_zones(args.zones) if args.zones else (None, None)
 
-    Path("outputs").mkdir(exist_ok=True)
-    out_path = Path("outputs") / f"tracking_{Path(args.source).stem}.mp4"
+    # 4.1: video da diğer çıktılarla aynı düzende, kendi veri seti / bölüm klasöründe.
+    from paths import clip_name, output_dir   # yalnız komut satırında lazım
+    out_dir = output_dir(args.source, "videos")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{clip_name(args.source)}.mp4"
     events = load_events(args.events) if args.events else None
     write_tracking_video(args.source, out_path, fps=args.fps, zones=zones, frame_size=frame_size,
                          events=events)

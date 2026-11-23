@@ -20,6 +20,7 @@ import csv
 from pathlib import Path
 
 from detection import source_fps
+from paths import clip_name, output_dir     # 4.1: çıktı yolu kuralı tek yerde (paths.py)
 from tracking import DEFAULT_BUFFER_SECONDS, DEFAULT_TRACKER, SUPPORTED_TRACKERS, Tracker
 from visualize import foot_point    # ayak noktası TEK yerde tanımlı kalsın (çizim ile aynı)
 
@@ -42,10 +43,10 @@ def default_csv_name(source):
     klasörün adını başa ekliyoruz:
         data/UCSDped2/Test/Test001             → UCSDped2_Test001.csv
         data/Avenue/testing_videos/01.avi      → Avenue_01.csv
-    (.stem = uzantısız ad: "01.avi" → "01"; klasör için adın kendisi.)
+    Kuralın kendisi paths.clip_name'de (video adı da aynı kuralı kullanıyor).
+    Avenue'nun train/test videoları aynı adı alır; çakışmayı KLASÖR çözer (paths.output_dir).
     """
-    source = Path(source)
-    return f"{source.parents[1].name}_{source.stem}.csv"
+    return f"{clip_name(source)}.csv"
 
 def write_trajectory(source, out_path, tracker):
     """Bir klibi takip eder, her izi satır satır CSV'ye yazar. Satır ve ID sayısını döndürür.
@@ -82,6 +83,7 @@ def write_trajectory(source, out_path, tracker):
 #   python src/trajectory.py                                   → Ped2 Test001
 #   python src/trajectory.py data/Avenue/testing_videos/01.avi data/Avenue/testing_videos/06.avi
 #   python src/trajectory.py data/UCSDped2/Test/Test0* --tracker bytetrack
+#   python src/trajectory.py data/Avenue/training_videos/*.avi   → outputs/Avenue/train/trajectories/
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Klipleri takip edip yörünge CSV'si yazar.")
     parser.add_argument("source", nargs="*", default=["data/UCSDped2/Test/Test001"],
@@ -89,12 +91,11 @@ if __name__ == "__main__":
     parser.add_argument("--tracker", default=DEFAULT_TRACKER, choices=SUPPORTED_TRACKERS)
     parser.add_argument("--buffer", type=float, default=DEFAULT_BUFFER_SECONDS,
                         help="kaybolan iz kaç saniye beklensin")
-    parser.add_argument("--out-dir", default="outputs/trajectories",
-                        help="CSV'lerin yazılacağı klasör")
+    # 4.1: varsayılan artık sabit bir klasör değil; her kaynak kendi yerine gider:
+    # outputs/<veriseti>/<bölüm>/trajectories/. --out-dir verilirse eskisi gibi hepsi oraya.
+    parser.add_argument("--out-dir", default=None,
+                        help="CSV'lerin yazılacağı klasör (verilmezse outputs/<veriseti>/<bölüm>/trajectories)")
     args = parser.parse_args()
-
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)   # parents=True: outputs/ yoksa onu da kur
 
     # Tek Tracker (model bir kere yüklenir); track_clip her klipte takipçiyi sıfırlar.
     tracker = Tracker(tracker_type=args.tracker, buffer_seconds=args.buffer)
@@ -102,6 +103,10 @@ if __name__ == "__main__":
         # Ped2'de Test001_gt gibi maske klasörleri de var; glob (Test0*) onları da yakalar.
         if source.endswith("_gt"):
             continue
+        # Klasör kaynak başına seçiliyor: aynı komutta hem train hem test klipleri verilse
+        # bile her biri kendi bölüm klasörüne gider.
+        out_dir = Path(args.out_dir) if args.out_dir else output_dir(source, "trajectories")
+        out_dir.mkdir(parents=True, exist_ok=True)   # parents=True: ara klasörler yoksa onları da kur
         out_path = out_dir / default_csv_name(source)
         n_rows, n_ids = write_trajectory(source, out_path, tracker)
         print(f"{out_path}: {n_rows} satır, {n_ids} farklı ID")

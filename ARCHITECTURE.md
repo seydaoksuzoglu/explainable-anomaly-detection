@@ -19,7 +19,8 @@ Video
 |---|---|
 | `detection.py` | YOLO ile nesne tespiti |
 | `tracking.py` | tespitlerden kimlik atama; takipçi swappable (OC-SORT varsayılan, ByteTrack), bekleme süresi saniye cinsinden |
-| `trajectory.py` | takip sonucunu klip başına yörünge CSV'sine yazar (`outputs/trajectories/<veriseti>_<klip>.csv`) |
+| `paths.py` | çıktı yolu kuralı tek yerde: `outputs/<veriseti>/<bölüm: train\|test>/<aşama>/<veriseti>_<klip>.<uzantı>` |
+| `trajectory.py` | takip sonucunu klip başına yörünge CSV'sine yazar (`outputs/<veriseti>/<bölüm>/trajectories/`) |
 | `visualize.py` | kutu + ID + ayak noktası + iz çizili video; --zones bölgeler, --events onaylı alarmlar (kırmızı + gerekçe şeridi) |
 | `zones.py` | bölge (poligon) tanımı: sahne JSON'u, ayak noktası içeride mi, sınıra uzaklık; tıklama aracı (köşeler + izinli yön okları) |
 | `features.py` | yörüngeden öznitelik: hız, ivme, yön, yön değişimi, bölgeye mesafe, kalış süresi |

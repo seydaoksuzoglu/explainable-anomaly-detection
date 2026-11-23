@@ -26,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from paths import sibling_dir    # 4.1: çıktı girdinin kardeş klasörüne
+
 # Yumuşatma penceresi SANİYE cinsinden: 10, 25 ve 30 fps'te aynı süreyi kapsasın.
 # 0.5 sn: titremeyi bastıracak kadar uzun, koşmaya başlama gibi gerçek değişimi
 # silmeyecek kadar kısa (insan adımı ~0.5 sn).
@@ -223,8 +225,9 @@ def compute_features(df):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Yörünge CSV'lerinden öznitelik tablosu üretir.")
     parser.add_argument("trajectory", nargs="+", help="bir veya birden çok yörünge CSV'si")
-    parser.add_argument("--out-dir", default="outputs/features",
-                        help="öznitelik CSV'lerinin yazılacağı klasör")
+    # 4.1: verilmezse girdinin kardeş klasörü: .../<bölüm>/trajectories/X.csv → .../<bölüm>/features/
+    parser.add_argument("--out-dir", default=None,
+                        help="öznitelik CSV'lerinin yazılacağı klasör (verilmezse girdinin yanındaki features/)")
     parser.add_argument("--zones", help="sahne dosyası (configs/zones/<veriseti>.json): "
                         "verilirse her bölge için in_<ad> ve dist_<ad> sütunları eklenir")
     args = parser.parse_args()
@@ -234,14 +237,14 @@ if __name__ == "__main__":
         from zones import load_zones, zone_features     # yalnız bölge istenince lazım
         zones, _ = load_zones(args.zones)
 
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
     for path in args.trajectory:
         df = load_trajectory(path)
         feats = compute_features(df)
         if zones and len(feats):                        # boş tabloda (hiç uzun iz yok) atla
             feats = zone_features(feats, zones)
+        # Dosya başına: train yörüngesi train/features'a, test yörüngesi test/features'a.
+        out_dir = Path(args.out_dir) if args.out_dir else sibling_dir(path, "features")
+        out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / Path(path).name     # aynı ad: UCSDped2_Test001.csv
         # float_format: ondalıkları 3 basamağa kısalt (dosya küçük, gözle okunur kalsın)
         feats.to_csv(out_path, index=False, float_format="%.3f")

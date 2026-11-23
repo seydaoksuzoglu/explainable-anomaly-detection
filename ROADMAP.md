@@ -67,8 +67,9 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
   videosu Faz 7'de.
 > Çıktı: gerekçeli kural alarmları. ✓
 
-## Faz 4 — Kanal B: Öğrenilmiş model  [ ]
-- [ ] Çıktı klasör düzeni (kullanıcı önerisi): outputs/<veriseti>/<bölüm: train|test>/
+## Faz 4 — Kanal B: Öğrenilmiş model  [~]
+- [x] 4.0 Algı ayarı: YOLO11s + OC-SORT kalıyor (kural düzeyinde 5 ayar karşılaştırıldı; BoT-SORT izleri böldü)
+- [x] 4.1 Çıktı klasör düzeni → `src/paths.py` (kullanıcı önerisi): outputs/<veriseti>/<bölüm: train|test>/
       {trajectories,features,events,videos}/<klip> — Avenue train/test aynı adlı dosyaları birbirinin
       üzerine yazıyor; Faz 4 train ve test özniteliklerini ayrı okuyacağı için önce bu.
 - [ ] Ped2 train (sadece normal) öznitelikleriyle Isolation Forest eğit
@@ -77,7 +78,8 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
 
 ## Faz 5 — Füzyon + açıklama  [ ]
 - [ ] iki kanalın skorunu ağırlıklı birleştir
-- [ ] gerekçe cümlesi üret
+- [ ] gerekçe cümlesi üret — operatör diliyle: iç birimler (boy, boy/sn) yerine süre ve oran
+      (ör. "hız sınırının ~2,7 katı"); rules.py'deki mevcut cümleler teknik birim kullanıyor (rapor geri bildirimi 2026-10-29)
 > Çıktı: birleşik açıklanabilir alarm.
 
 ## Faz 6 — Kayıt + arayüz  [ ]
@@ -111,7 +113,7 @@ Denenebilecek yöntemler (darboğaz sırasına göre):
       Riskler: eski kod tabanları + DCNv2 derlemesi (torch 2.11 / RTX 50 serisi), hazır modellerin
       MOT17 train ile eğitilmiş olması (aynı dizilerde ölçmek veri sızıntısı), ağır hesap.
 Veri seti / sahne:
-- [ ] Tesis güvenliğinde kamera genelde yüksekten bakar (hoca). Takip değerlendirmesi yüksek açılı
+- [ ] Tesis güvenliğinde kamera genelde yüksekten bakar. Takip değerlendirmesi yüksek açılı
       sahnelere ağırlık versin: MOT17-04, UCSD Ped1/Ped2; aday: MOT20 (kalabalık, yüksek açı).
       Kanıt: OC-SORT IDF1 MOT17-04 (yüksek açı) 0,585 · MOT17-09 0,563 · MOT17-02 (alçak) 0,391.
 

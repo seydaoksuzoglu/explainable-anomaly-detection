@@ -19,7 +19,7 @@ hız ve yön orada güvenilmez (DECISIONS). Hareket kuralları bu satırları at
 Kural dışı olaylar ve "bolgede_goruldu" için durağan izler (track_static) atlanır.
 
 ÇIKTI (3.5): her klip için bir olay dosyası + bütün kliplerin olayları TEK tabloda
-(<out-dir>/<sahne>_tum_olaylar.csv, "clip" sütunuyla). Bu tablo Kanal A'nın çıktısıdır;
+(<out-dir>/<sahne>_tum_olaylar.csv, "clip" sütunuyla; out-dir verilmezse girdinin yanındaki events/). Bu tablo Kanal A'nın çıktısıdır;
 Faz 5'teki füzyon ve Faz 6'daki olay günlüğü (SQLite) bunu okur. Bir satır = bir olay:
   clip, zone, zone_type, track_id, class, event, t_start, t_alarm, t_end, dwell_s,
   frame_start, frame_alarm, frame_end, peak, max_depth_h, closed, reason
@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from zones import load_scene_settings, load_zones, zone_features
+from paths import sibling_dir   # 4.1: çıktı girdinin kardeş klasörüne
 
 # --- Bölge girişi (3.3) — Ped1 ölçümleriyle seçildi (DECISIONS.md) ---
 ENTER_DEPTH_H = 0.15    # giriş için sınırdan en az bu kadar (boy) içeride olmalı
@@ -356,10 +357,11 @@ def calibrate(paths, q=0.99):
 
 # Kullanım:
 #   Eşik önerisi (yalnız normal/eğitim videoları):
-#     python src/rules.py --calibrate outputs/features/Avenue_train_*.csv
+#       python src/rules.py --calibrate outputs/Avenue/train/features/*.csv
 #   Olaylar:
-#     python src/rules.py outputs/features/UCSDped1_Test0*.csv --zones configs/zones/UCSDped1.json
-#     python src/rules.py outputs/features/Avenue_??.csv --zones configs/zones/Avenue.json
+#       python src/rules.py outputs/UCSDped1/test/features/*.csv --zones configs/zones/UCSDped1.json
+#       python src/rules.py outputs/Avenue/test/features/*.csv --zones configs/zones/Avenue.json
+#      (çıktı: outputs/<veriseti>/<bölüm>/events/)
 #   Oyalanma bölgesi: zones.py draw ... --type loiter --max-dwell 10
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Öznitelik tablolarından kural olayları üretir.")
@@ -369,7 +371,9 @@ if __name__ == "__main__":
                         help="hız sınırı (boy/sn); verilmezse sahne dosyasındaki speed_limit_h")
     parser.add_argument("--calibrate", action="store_true",
                         help="olay üretme; verilen (NORMAL) videolardan hız sınırı öner")
-    parser.add_argument("--out-dir", default="outputs/events")
+    # 4.1: verilmezse girdinin kardeş klasörü: .../<bölüm>/features/X.csv → .../<bölüm>/events/
+    parser.add_argument("--out-dir", default=None,
+                        help="olay dosyalarının klasörü (verilmezse girdinin yanındaki events/)")
     args = parser.parse_args()
 
     if args.calibrate:
@@ -383,8 +387,7 @@ if __name__ == "__main__":
         load_scene_settings(args.zones).get("speed_limit_h")
     if limit is None:
         print("Not: hız sınırı yok (speed_limit_h / --speed-limit) → hız kuralı çalışmıyor.")
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    table_dir = None         # tek tablo (tum_olaylar) ilk dosyanın events klasörüne yazılır
     counts, tot_frames, all_ev = {}, 0, []
     entry_zones = [z for z in zones if z.type == "restricted"]   # kare bazlı karşılaştırma: yasak bölge
     for path in args.features:
@@ -392,6 +395,9 @@ if __name__ == "__main__":
         if df.empty:
             continue
         ev = all_events(df, zones, limit)
+        out_dir = Path(args.out_dir) if args.out_dir else sibling_dir(path, "events")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        table_dir = table_dir or out_dir
         ev.to_csv(out_dir / Path(path).name, index=False, float_format="%.3f")
         all_ev.append(ev.assign(clip=Path(path).stem))     # tek tablo için: hangi klipten
         # Karşılaştırma (raporun İP7'si): kare bazlı yaklaşım, giriş bölgelerinde her "içeride"
@@ -411,7 +417,8 @@ if __name__ == "__main__":
     # --- 3.5: bütün kliplerin olayları tek tabloda + özet ---
     if all_ev:
         table = pd.concat(all_ev, ignore_index=True)[["clip"] + COLUMNS]
-        all_path = out_dir / f"{Path(args.zones).stem}_tum_olaylar.csv"
+        # Bir komutta tek sahnenin tek bölümü işlenir (aynı --zones); tablo o bölümün events'inde.
+        all_path = table_dir / f"{Path(args.zones).stem}_tum_olaylar.csv"
         table.to_csv(all_path, index=False, float_format="%.3f")
         print(f"\nTek tablo: {all_path} ({len(table)} olay, {table['clip'].nunique()} klip)")
         if len(table):

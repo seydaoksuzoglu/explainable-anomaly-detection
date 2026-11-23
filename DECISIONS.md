@@ -225,6 +225,8 @@ değişimi ve parçalanma; IDF1'de OC-SORT ile eşit. TrackTrack'in az ID deği�
 zayıf görünüş özniteliği. Asıl darboğaz: tespit recall'u (≤ %59) ve gerçek ReID modelinin yokluğu.
 Avenue'daki vekil ölçüt grafiği raporda yalnız "vekil ölçüt" olarak, MOT17 sonucunun yanında kalır.
 Karar bekliyor: varsayılan takipçi OC-SORT → BoT-SORT (ReID'siz)? (tracking.py'de SUPPORTED'a eklenmeli)
+Karar (2026-11-06, kullanıcı): seçilen takipçi BoT-SORT (ReID'siz), çünkü ölçümlerde en dengeli. Kod henüz
+değişmedi: tracking.py varsayılanı OC-SORT, botsort SUPPORTED'a eklenmeli. Resmî ölçüm (HOTA dahil) İP8'de.
 
 ## Hoca toplantısı (2026-10-27): tespit ve takip iyileştirilecek
 Gösterilenler: bölge çizimi + bölge videoları (Ped1, Avenue, MOT17-09), MOT17'de 9 takipçinin
@@ -351,3 +353,26 @@ Neden: Kanal A'nın tek çıktısı; Faz 5 füzyonu ve Faz 6 olay günlüğü (S
 Avenue (kullanıcının bölgeleri): 65 olay / 16 klip — hız 13, yön 44 (merdiven), oyalanma 8
 (turnike önü), çimen girişi 0 (kare bazlı 1571 → 0). Ped1: 7 olay (6 giriş + 1 bolgede_goruldu).
 Çıktı klasör düzeni Faz 4'ün ilk adımına taşındı (train/test öznitelikleri ayrı okunacak).
+
+## Algı ayarı: YOLO11s + OC-SORT kalıyor, BoT-SORT kararı geri alındı (4.0) (2026-11-24)
+Seçim: dedektör YOLO11s, takipçi OC-SORT (kodda zaten varsayılan; kod değişmedi). 2026-11-06'daki
+BoT-SORT kararı geri alındı. Neden: MOT17'de ikisi eşitti (IDF1 ,538 / ,537) ama kural düzeyinde
+(Avenue test + train, Ped1 test; hız sınırı her ayarda kendi train'inden yeniden kalibre) BoT-SORT
+izleri bölüyor: Avenue ID 1902 → 2255, ort. iz ömrü 3,3 → 2,4 sn, turnike önünde > 10 sn iz 16 → 7,
+oyalanma olayı 8 → 2. Kurallar uzun kesintisiz ize dayandığı için takipçi sistemin işine göre seçildi.
+YOLO11m + OC-SORT: ID 1794, ömür 3,4 sn, Ped1 +1 etiketli giriş, ama oyalanma 8 → 5, merdiven
+yakalanan iniş aynı (43) ve ~%40 yavaş (1080p 51 → 30 kare/sn) → kazanç 1-3 olay düzeyinde, tek veri
+seti; değmez. YOLO26 aynı boyda 11 ile eşit (MOT17 recall %64,0 / %64,0). Algı darboğaz çıkarsa Faz 7'de
+11m'ye bu ölçümlerle dönülür. Betik ve sonuçlar: `_handoff/kural_dedektor/`, `_handoff/dedektor_karsilastirma/`.
+
+## Çıktı klasör düzeni (4.1) (2026-11-24)
+Seçim: outputs/<veriseti>/<bölüm: train|test>/<aşama: trajectories|features|events|videos>/<veriseti>_<klip>.
+Kural `src/paths.py`'de tek yerde: zincirin başı (trajectory.py, visualize.py) yeri kaynak yolundan
+çıkarır (data/<VeriSeti>/<bölüm>/<klip>), sonraki aşamalar (features.py, rules.py) girdinin kardeş
+klasörüne yazar; --out-dir verilirse eskisi gibi oraya. Veri seti dışı video → outputs/diger/<aşama>/.
+Neden: Avenue train/test videoları aynı adlı (01.avi) → düz klasörde birbirinin üstüne yazıyordu; Faz 4
+train ve test özniteliklerini ayrı okuyacak. Dosya adındaki veriseti öneki korunur (dosya klasöründen
+ayrılınca da neye ait olduğu belli; olay tablosunun clip sütunu bu adı kullanıyor).
+Doğrulama: aynı komutta Ped2 Train001 + Test001 ayrı bölümlere gitti; öznitelikler son commit'teki
+features.py ile birebir. Not: outputs/ altındaki eski düz dosyaların bir kısmı 3.2 öncesi (track_static
+sütunu yok) → bütün çıktılar yeni düzende yeniden üretilecek.
