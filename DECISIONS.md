@@ -376,3 +376,17 @@ ayrılınca da neye ait olduğu belli; olay tablosunun clip sütunu bu adı kull
 Doğrulama: aynı komutta Ped2 Train001 + Test001 ayrı bölümlere gitti; öznitelikler son commit'teki
 features.py ile birebir. Not: outputs/ altındaki eski düz dosyaların bir kısmı 3.2 öncesi (track_static
 sütunu yok) → bütün çıktılar yeni düzende yeniden üretilecek.
+
+## Kanal B'nin veri seti: 1 sn'lik iz pencereleri (4.2a) (2026-11-24)
+Seçim: `src/windows.py` öznitelik CSV'sini iz pencerelerine toplar → outputs/<veriseti>/<bölüm>/windows/.
+Pencere 1 sn, adım 0,5 sn (kare cinsinden klip başına: 10 fps → 10/5, 25 fps → 25/12), en az %80 dolu.
+Öznitelikler (5): speed_mean, speed_max, speed_std, accel_max (|ivme|), turn_mean (|yön değişimi|,
+yalnız hareketli karelerden; pencere tamamen duruyorsa 0). track_static izler atılır.
+Neden: davranış zaman ister, tek kare gürültülü ve ardışık kareler tekrar; 1 sn ≈ 2 adım ve kısa
+izleri kaybettirmez (Avenue ort. iz ömrü 3,3 sn); mutlak değer, işaretli ortalamanın zikzakta
+sıfırlanmasını önler. Konum/yön modele girmiyor (ilk model hareketin biçimine baksın, kurallar
+bağlamı tutuyor; Faz 7'de ek deney), sınıf girmiyor (train'de sabit), h_s girmiyor (sahneye özgü).
+Kimlik sütunları (clip, track_id, kareler) yalnız 4.3'te skoru kişiye/kareye bağlamak için.
+Hacim: Ped2 train 5465 / test 6126, Avenue train 5201, Ped1 train 12701 pencere.
+Eşik (4.2b'de): klip katlı — her klip onu görmemiş modelle skorlanır, eşik bu skorlardan; bölme klip
+düzeyinde (örtüşen pencereler sızıntı yapmasın). Rapor taahhüdü: en az iki model karşılaştırılacak.

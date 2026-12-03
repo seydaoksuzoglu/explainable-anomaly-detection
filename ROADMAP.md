@@ -72,8 +72,11 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
 - [x] 4.1 Çıktı klasör düzeni → `src/paths.py` (kullanıcı önerisi): outputs/<veriseti>/<bölüm: train|test>/
       {trajectories,features,events,videos}/<klip> — Avenue train/test aynı adlı dosyaları birbirinin
       üzerine yazıyor; Faz 4 train ve test özniteliklerini ayrı okuyacağı için önce bu.
-- [ ] Ped2 train (sadece normal) öznitelikleriyle Isolation Forest eğit
-- [ ] test'te anomali skoru + hangi öznitelik saptı
+- [~] 4.2a Pencere tablosu (1 sn iz pencereleri, 5 öznitelik) → `src/windows.py`
+- [ ] 4.2b Ped2 train (sadece normal) pencereleriyle Isolation Forest eğit; eşik klip katlı
+- [ ] 4.2c İkinci tek sınıflı model (One-Class SVM ya da LOF) aynı tablo ve eşikle — rapor İP5:
+      "en az iki modelin karşılaştırılması", hedef Ped2 kare düzeyi AUROC ≥ 0,80
+- [ ] 4.3 test'te anomali skoru + hangi öznitelik saptı
 > Çıktı: anomali skoru.
 
 ## Faz 5 — Füzyon + açıklama  [ ]

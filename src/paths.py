@@ -9,7 +9,7 @@ Düzen:
     outputs/<veriseti>/<bölüm>/<aşama>/<veriseti>_<klip>.<uzantı>
     ör. outputs/Avenue/train/features/Avenue_01.csv
         outputs/Avenue/test/features/Avenue_01.csv
-    aşama: trajectories · features · events · videos
+    aşama: trajectories · features · windows · events · videos
 
 İki kural yetiyor
     1) Zincirin BAŞI (trajectory.py, visualize.py) veri kaynağının yolundan konumu çıkarır:
