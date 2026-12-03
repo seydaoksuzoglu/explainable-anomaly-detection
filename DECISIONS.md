@@ -390,3 +390,17 @@ Kimlik sütunları (clip, track_id, kareler) yalnız 4.3'te skoru kişiye/kareye
 Hacim: Ped2 train 5465 / test 6126, Avenue train 5201, Ped1 train 12701 pencere.
 Eşik (4.2b'de): klip katlı — her klip onu görmemiş modelle skorlanır, eşik bu skorlardan; bölme klip
 düzeyinde (örtüşen pencereler sızıntı yapmasın). Rapor taahhüdü: en az iki model karşılaştırılacak.
+
+## Kanal B: Isolation Forest + klip katlı eşik (4.2b) (2026-12-03)
+Seçim: `src/model.py` — IsolationForest(n_estimators=100, max_samples=256, random_state=0), girdi
+windows.py'nin 5 sütunu; skor = −score_samples (makaledeki s(x), yüksek = anormal). Eşik: 16 train klibi
+GroupKFold ile 4 gruba, her grup onu görmemiş modelle skorlanır (OOF), eşik = OOF skorlarının %99'u;
+son model 16 klibin hepsiyle. contamination / predict kullanılmıyor. Çıktı: <veriseti>/train/models/
+iforest.joblib (model + eşik + öznitelik listesi + eğitim klipleri) ve iforest_oof.csv.
+Neden: parametreler makale ve scikit-learn varsayılanı; eşik test'e bakmadan, modelin görmediği normal
+pencerelerden ("normal pencerelerin %1'i alarm alır", hız kuralının %99'uyla aynı mantık); bölme klip
+düzeyinde (örtüşen pencereler sızıntı yapmasın). Ped2: 5465 pencere, eşik 0,696, OOF medyan 0,406.
+Ölçüm: kendi eğitim skorlarından seçilen eşik 0,697 → IF'te klip katlının farkı yok (ağaç başına 256
+örnek, ezber yok); yöntem ikinci modelle adil kıyas için korunuyor. Eşiği aşan 55 train penceresinin
+başındakiler takip hatasına benziyor (ani hız sıçraması); Train005 ID 78 "skateboard" kutusu 5 px →
+boy/sn hızı şişiyor (insan olmayan sınıfta boy normalizasyonu yanıltıcı; Faz 7'de not edilecek).
