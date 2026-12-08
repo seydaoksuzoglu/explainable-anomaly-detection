@@ -404,3 +404,13 @@ düzeyinde (örtüşen pencereler sızıntı yapmasın). Ped2: 5465 pencere, eş
 örnek, ezber yok); yöntem ikinci modelle adil kıyas için korunuyor. Eşiği aşan 55 train penceresinin
 başındakiler takip hatasına benziyor (ani hız sıçraması); Train005 ID 78 "skateboard" kutusu 5 px →
 boy/sn hızı şişiyor (insan olmayan sınıfta boy normalizasyonu yanıltıcı; Faz 7'de not edilecek).
+
+## İkinci model: LOF (4.2c) (2026-12-03)
+Seçim: `model.py --model lof` — StandardScaler + LocalOutlierFactor(n_neighbors=20, novelty=True) tek
+Pipeline'da; eşik, OOF ve kaydetme IF ile ortak. Neden LOF: IF'ten farklı yöntem ailesi (yalıtım yerine
+yerel yoğunluk), tek sezgisel parametre (One-Class SVM'in nu/gamma'sı test'e bakmadan seçilmesi zor).
+Ölçekleme şart (mesafe; dönüş 0–250 hızı ezerdi), Pipeline ile ölçekleyici her turda yalnız o turun
+eğitim klipleriyle öğrenir. Ped2: eşik 1,515 (kendi skorlarından seçilseydi 1,399 → klip katlı eşik
+burada fark yaratıyor). IF–LOF train skor sıralaması Spearman 0,53, en yüksek %1'lerinin 55'ten 8'i ortak.
+Ön ölçüm (Ped2 test, kare skoru = o kareyi kapsayan pencerelerin en yükseği, ayar YOK): kare AUROC
+IF 0,799 · LOF 0,943. Asıl değerlendirme 4.3 / Faz 7.
