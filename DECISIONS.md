@@ -414,3 +414,12 @@ eğitim klipleriyle öğrenir. Ped2: eşik 1,515 (kendi skorlarından seçilseyd
 burada fark yaratıyor). IF–LOF train skor sıralaması Spearman 0,53, en yüksek %1'lerinin 55'ten 8'i ortak.
 Ön ölçüm (Ped2 test, kare skoru = o kareyi kapsayan pencerelerin en yükseği, ayar YOK): kare AUROC
 IF 0,799 · LOF 0,943. Asıl değerlendirme 4.3 / Faz 7.
+
+## Hoca geri bildirimi: kapsam ve öncelik (2026-12-08)
+Bitirme görüşmesinde (Faz 4 ön sonuçları + Avenue/Ped1 videoları gösterildi) dört karar:
+1. Kendi senaryo videosu: çekilecek ("çok güzel olur"). Normal yürüyüş + senaryo (koşma, bisiklet,
+   bölgeye giriş, ters yön); "her kamera kendi normaliyle eğitilir" akışının uçtan uca gösterimi.
+2. Öğrenilmiş model: IF + LOF yeterli. LSTM autoencoder Faz 8 stretch'te kalıyor.
+3. Öncelik sistemi bitirmek (füzyon, açıklama, arayüz). Tespit/takip iyileştirme ertelenmiş kalıyor.
+4. ShanghaiTech Campus denenecek (2026-10-27 ertelemesi kalktı): 13 sahne → çeşitlilik + "sahne başına
+   model mi, ortak model mi?" ölçümü. İşleme süresi için önce 3–4 sahne.

@@ -17,7 +17,8 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
       3712 anomali karesi = %24.2, kare sayıları videolarla birebir)
 - [x] MOT17 indir (yalnız sabit kameralı sekanslar), yapıyı doğrula → `data/MOT17/train/`
       MOT17-02/04/09-FRCNN (600/1050/525 kare, 30 fps, 1920x1080; 62/83/26 yaya ID)
-- [ ] ShanghaiTech Campus indir, yapıyı doğrula — ERTELENDİ (2026-10-27: çok büyük; vakit kalırsa)
+- [ ] ShanghaiTech Campus indir, yapıyı doğrula — 2026-10-27'de ertelenmişti; hoca onayı 2026-12-08 →
+      Faz 7'de, önce 3–4 sahne (işleme süresi ölçülerek)
 > Çıktı: dört ek veri seti `data/` altında, kare/video okuma her birinde çalışıyor.
 
 ## Faz 1 — Algı → yörünge çıkarma  [x]
@@ -92,7 +93,10 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
 
 ## Faz 7 — Değerlendirme  [ ]
 - [ ] Ped2 test + gt ile AUROC, precision/recall, yanlış alarm oranı
-- [ ] aynı ölçüm Ped1, Avenue, ShanghaiTech üzerinde (genelleme)
+- [ ] aynı ölçüm Ped1, Avenue, ShanghaiTech üzerinde (genelleme); ShanghaiTech'te sahne başına model
+      vs tek ortak model vs görülmemiş sahne
+- [ ] Kendi senaryo videosu (hoca onayı 2026-12-08): normal kayıtla eğit, senaryoda (koşma, bisiklet,
+      bölgeye giriş, ters yön) test → yeni kamerada uçtan uca kurulum gösterimi
 - [ ] Takipçi karşılaştırması (çekirdeğe alındı 2026-10-27): MOT17 sabit kamera dizilerinde
       (02, 04, 09) IDF1, MOTA, HOTA; ByteTrack / OC-SORT / BoT-SORT / Deep OC-SORT ...
       + Avenue'da vekil ölçütler (ID sayısı, kapsama) → seçilen takipçinin gerekçesi
@@ -103,7 +107,7 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
 > Çıktı: sonuç tablosu/grafik (raporun yıldızı).
 
 ## Ertelenen iş — Tespit ve takip iyileştirme (hocamın önerisi, 2026-10-27)  [ ]
-> Şimdilik YAPILMIYOR; Faz 3 bitince öncelik yeniden değerlendirilecek. Gerekçe ve ölçümler:
+> Şimdilik YAPILMIYOR. Hoca 2026-12-08: öncelik sistemi bitirmek → ertelenmiş kalıyor. Gerekçe ve ölçümler:
 > DECISIONS.md "Tespit/takip iyileştirme ertelendi".
 Denenebilecek yöntemler (darboğaz sırasına göre):
 - [ ] Dedektör: aynı takipçiyle YOLO11s / 11m / 11x ve transformer tabanlı RT-DETR (ultralytics
@@ -121,5 +125,5 @@ Veri seti / sahne:
       Kanıt: OC-SORT IDF1 MOT17-04 (yüksek açı) 0,585 · MOT17-09 0,563 · MOT17-02 (alçak) 0,391.
 
 ## Faz 8 — Stretch (vakit kalırsa)  [ ]
-- [ ] LSTM autoencoder + karşılaştırma
+- [ ] LSTM autoencoder + karşılaştırma (hoca 2026-12-08: IF + LOF yeterli; yalnız vakit kalırsa)
 - [ ] zorlu koşul (düşük ışık) testi
