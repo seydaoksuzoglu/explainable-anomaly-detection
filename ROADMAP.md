@@ -68,7 +68,7 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
   videosu Faz 7'de.
 > Çıktı: gerekçeli kural alarmları. ✓
 
-## Faz 4 — Kanal B: Öğrenilmiş model  [~]
+## Faz 4 — Kanal B: Öğrenilmiş model  [x]
 - [x] 4.0 Algı ayarı: YOLO11s + OC-SORT kalıyor (kural düzeyinde 5 ayar karşılaştırıldı; BoT-SORT izleri böldü)
 - [x] 4.1 Çıktı klasör düzeni → `src/paths.py` (kullanıcı önerisi): outputs/<veriseti>/<bölüm: train|test>/
       {trajectories,features,events,videos}/<klip> — Avenue train/test aynı adlı dosyaları birbirinin
@@ -77,8 +77,10 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
 - [x] 4.2b Ped2 train (sadece normal) pencereleriyle Isolation Forest eğit; eşik klip katlı → `src/model.py` (eşik 0,696)
 - [x] 4.2c İkinci tek sınıflı model: LOF (`model.py --model lof`), aynı tablo ve eşikle — rapor İP5:
       "en az iki modelin karşılaştırılması", hedef Ped2 kare düzeyi AUROC ≥ 0,80
-- [ ] 4.3 test'te anomali skoru + hangi öznitelik saptı
-> Çıktı: anomali skoru.
+- [x] 4.3 test'te anomali skoru + hangi öznitelik saptı → `src/score.py` (train yüzdeliği, iki yönlü;
+      Ped2 LOF 613 alarm / 6126 pencere). Ön ölçüm (kare AUROC, LOF/IF): Ped2 0,94/0,80 · Ped1 0,64/0,69 ·
+      Avenue 0,62/0,63 — Avenue/Ped1'de anomalilerin çoğu eylem/yön/konum (yörünge biçimi göremiyor).
+> Çıktı: gerekçeli anomali skoru (`outputs/<veriseti>/test/scores/<model>/`). ✓
 
 ## Faz 5 — Füzyon + açıklama  [ ]
 - [ ] iki kanalın skorunu ağırlıklı birleştir

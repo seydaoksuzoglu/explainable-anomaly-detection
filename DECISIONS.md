@@ -423,3 +423,14 @@ Bitirme görüşmesinde (Faz 4 ön sonuçları + Avenue/Ped1 videoları gösteri
 3. Öncelik sistemi bitirmek (füzyon, açıklama, arayüz). Tespit/takip iyileştirme ertelenmiş kalıyor.
 4. ShanghaiTech Campus denenecek (2026-10-27 ertelemesi kalktı): 13 sahne → çeşitlilik + "sahne başına
    model mi, ortak model mi?" ölçümü. İşleme süresi için önce 3–4 sahne.
+
+## Test skoru + açıklama (4.3) (2026-12-18)
+Seçim: `score.py` — test pencerelerine skor, alarm ve "en çok sapan öznitelik"; çıktı
+`outputs/<veriseti>/test/scores/<model>/`. Açıklama: her özniteliğin train pencerelerindeki yüzdeliği
+(eşitler yarı sayılır), sapma = |yüzdelik − 50| → iki yönlü (Ped2 LOF alarmlarının 142/613'ünde en uç
+değer "düşük" taraf: ör. ivme / hız dalgalanması düşük = bisikletin düzgün hareketi). Referans
+`<model>_oof.csv` (model.py değişmedi). Modelin iç gerekçesi DEĞİL, modelden bağımsız bir sonradan
+açıklama; raporda sınır olarak yazılacak. Ardışık pencere şartı yok (yanlış alarmların yalnız %6'sını
+eliyordu). Eşik: varsayılan model.py'nin %99'u, `--pct` ile train OOF'tan yeniden seçilebilir;
+`score_pct` sütunu sayesinde çalışma noktası (%99 / %99,9) Faz 7'de ve arayüzde seçilecek.
+Ped2 LOF: 613 alarm (%10 pencere); %99,9 eşiği (1,97) → 508.

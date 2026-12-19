@@ -8,7 +8,8 @@ Video
   → yörünge CSV'si (trajectory.py)
   → öznitelik çıkarma (yörüngeden)
         ├── Kanal A: kurallar (zones.py bölgeleri + rules.py durum makinesi; giriş, hız, yön, oyalanma)
-        └── Kanal B: öğrenilmiş model (sadece normalle eğitilmiş tek-sınıf)
+        └── Kanal B: 1 sn iz pencereleri (windows.py) → tek-sınıf model, yalnız normalle
+                     eğitilir (model.py: IF / LOF) → test skoru + gerekçe (score.py)
   → geç füzyon (ağırlıklı)
   → açıklanabilir alarm
   → olay günlüğü (SQLite) + arayüz (PySide6)
@@ -25,7 +26,9 @@ Video
 | `zones.py` | bölge (poligon) tanımı: sahne JSON'u, ayak noktası içeride mi, sınıra uzaklık; tıklama aracı (köşeler + izinli yön okları) |
 | `features.py` | yörüngeden öznitelik: hız, ivme, yön, yön değişimi, bölgeye mesafe, kalış süresi |
 | `rules.py` | Kanal A: ortak süreklilik durum makinesi (Persistence) + kurallar: yasak bölgeye giriş, hız, yön ihlali, oyalanma; gerekçe cümlesi; eşik kalibrasyonu (--calibrate); klip başına ve tek tabloda olaylar |
-| `model.py` | Kanal B: Isolation Forest (normalle eğitilir); stretch: LSTM-AE |
+| `windows.py` | Kanal B'nin veri seti: her izi 1 sn'lik (0,5 sn kayan) pencerelere böler, pencere başına 5 öznitelik (hız ort./maks/std, maks ivme, ort. dönüş) |
+| `model.py` | Kanal B: tek-sınıf model (Isolation Forest / LOF) yalnız normal train pencereleriyle; eşik klip katlı OOF skorlarının %99'u; stretch: LSTM-AE |
+| `score.py` | Kanal B: test pencerelerine skor + alarm + en çok sapan öznitelik (train yüzdeliği, iki yönlü) ve gerekçe; `--pct` ile çalışma noktası |
 | `fusion.py` | iki kanal skorunu ağırlıklı birleştir + gerekçe üret |
 | `db.py` | SQLAlchemy ORM, olay günlüğü (SQLite) |
 | `ui.py` | PySide6 arayüz; video işleme QThread'de |
@@ -38,6 +41,10 @@ Video
 - **Kural olayı (Kanal A, `rules.py`):** `clip, zone, zone_type, track_id, class, event, t_start, t_alarm, t_end,
   dwell_s, frame_start, frame_alarm, frame_end, peak, max_depth_h, closed, reason`
   (event ∈ giris, bolgede_goruldu, hiz, yon_ihlali, oyalanma)
+- **Pencere (Kanal B, `windows.py`):** `clip, track_id, track_class, frame_start, frame_end, t_start, t_end, n_rows,
+  speed_mean, speed_max, speed_std, accel_max, turn_mean`
+- **Model skoru (Kanal B, `score.py`):** pencere sütunları + `score, score_pct, alarm, pct_<öznitelik> (×5),
+  top_feature, top_dir, top_pct, reason` → `outputs/<veriseti>/test/scores/<model>/`
 - **Olay (DB, Faz 6):** `timestamp, track_id, class, event_type, score, reason, zone_id`
 
 ## Anahtar tasarım ilkeleri (detay → DECISIONS.md)
