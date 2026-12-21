@@ -83,8 +83,10 @@ Durum: `[ ]` yapılacak · `[~]` devam · `[x]` bitti
 > Çıktı: gerekçeli anomali skoru (`outputs/<veriseti>/test/scores/<model>/`). ✓
 
 ## Faz 5 — Füzyon + açıklama  [ ]
-- [ ] iki kanalın skorunu ağırlıklı birleştir
-- [ ] gerekçe cümlesi üret — operatör diliyle: iç birimler (boy, boy/sn) yerine süre ve oran
+- [ ] 5.1 Model alarm pencereleri → olaylar → `src/fusion.py`
+- [ ] 5.2 Kural ve model olaylarını eşleştir, seviye ver (kırmızı: ikisi, turuncu: yalnız kural, sarı: yalnız
+      model ve en az 2 pencere), birleşik skor
+- [ ] 5.3 gerekçe cümlesi üret — operatör diliyle: iç birimler (boy, boy/sn) yerine süre ve oran
       (ör. "hız sınırının ~2,7 katı"); rules.py'deki mevcut cümleler teknik birim kullanıyor (rapor geri bildirimi 2026-10-29)
 > Çıktı: birleşik açıklanabilir alarm.
 

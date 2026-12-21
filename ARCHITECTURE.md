@@ -29,7 +29,7 @@ Video
 | `windows.py` | Kanal B'nin veri seti: her izi 1 sn'lik (0,5 sn kayan) pencerelere böler, pencere başına 5 öznitelik (hız ort./maks/std, maks ivme, ort. dönüş) |
 | `model.py` | Kanal B: tek-sınıf model (Isolation Forest / LOF) yalnız normal train pencereleriyle; eşik klip katlı OOF skorlarının %99'u; stretch: LSTM-AE |
 | `score.py` | Kanal B: test pencerelerine skor + alarm + en çok sapan öznitelik (train yüzdeliği, iki yönlü) ve gerekçe; `--pct` ile çalışma noktası |
-| `fusion.py` | iki kanal skorunu ağırlıklı birleştir + gerekçe üret |
+| `fusion.py` | model alarm pencerelerini olaylara çevir; kural ve model olaylarını eşleştirip seviye ver (kırmızı/turuncu/sarı) + gerekçe üret |
 | `db.py` | SQLAlchemy ORM, olay günlüğü (SQLite) |
 | `ui.py` | PySide6 arayüz; video işleme QThread'de |
 | `evaluate.py` | Ped2 test + gt ile metrikler, kanal karşılaştırması |
@@ -45,6 +45,8 @@ Video
   speed_mean, speed_max, speed_std, accel_max, turn_mean`
 - **Model skoru (Kanal B, `score.py`):** pencere sütunları + `score, score_pct, alarm, pct_<öznitelik> (×5),
   top_feature, top_dir, top_pct, reason` → `outputs/<veriseti>/test/scores/<model>/`
+- **Model olayı (Kanal B, `fusion.py`):** kural olayı sütunları (`clip` hariç; event = olagandisi) + `score_pct, top_feature,
+  top_dir, top_pct, n_windows` → `outputs/<veriseti>/test/model_events/<model>/`
 - **Olay (DB, Faz 6):** `timestamp, track_id, class, event_type, score, reason, zone_id`
 
 ## Anahtar tasarım ilkeleri (detay → DECISIONS.md)

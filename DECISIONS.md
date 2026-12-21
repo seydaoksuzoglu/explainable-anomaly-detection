@@ -430,7 +430,22 @@ Seçim: `score.py` — test pencerelerine skor, alarm ve "en çok sapan öznitel
 (eşitler yarı sayılır), sapma = |yüzdelik − 50| → iki yönlü (Ped2 LOF alarmlarının 142/613'ünde en uç
 değer "düşük" taraf: ör. ivme / hız dalgalanması düşük = bisikletin düzgün hareketi). Referans
 `<model>_oof.csv` (model.py değişmedi). Modelin iç gerekçesi DEĞİL, modelden bağımsız bir sonradan
-açıklama; raporda sınır olarak yazılacak. Ardışık pencere şartı yok (yanlış alarmların yalnız %6'sını
-eliyordu). Eşik: varsayılan model.py'nin %99'u, `--pct` ile train OOF'tan yeniden seçilebilir;
+açıklama; raporda sınır olarak yazılacak. Ardışık pencere şartı burada yok (tüm
+alarm pencerelerinin yalnız %6'sı tek başına; DÜZELTME 2026-12-21: bu oran yanlış alarmların oranı
+değildi. Olay düzeyinde tek pencerelikler yanlış alarmların çoğu → şart Faz 5'te, seviyede). Eşik: varsayılan model.py'nin %99'u, `--pct` ile train OOF'tan yeniden seçilebilir;
 `score_pct` sütunu sayesinde çalışma noktası (%99 / %99,9) Faz 7'de ve arayüzde seçilecek.
 Ped2 LOF: 613 alarm (%10 pencere); %99,9 eşiği (1,97) → 508.
+
+## Füzyon: olay düzeyinde üç seviye (Faz 5) (2026-12-21)
+Seçim: iki kanal pencere/kare değil OLAY düzeyinde birleşir (aynı klip, aynı iz, örtüşen zaman).
+1. Model olayı (5.1, `fusion.py`): bir izin örtüşen ya da değen alarm pencereleri = tek olay; gerekçe en
+   yüksek skorlu pencereden. Sütunlar rules.py ile ortak. Ped2 LOF 613 pencere → 98 olay, Avenue 105 → 60.
+2. Seviye (5.2): kırmızı = kural + model, turuncu = yalnız kural, sarı = yalnız model. Birleşik skor =
+   kural (1/0) + model yüzdeliği / 100. Neden: VEYA modelin yanlış alarmlarını (Ped2 normal karelerin %18'i),
+   VE modelin tek başına yakaladıklarını kaybettiriyor; seviye ikisini de saklar.
+3. Sarı için en az 2 pencere, kırmızı için şart yok. Tek pencerelik olay tabloda kalır (`n_windows`),
+   operatöre gösterilmez. Gerekçe TRAIN'den (hepsi normal, OOF): LOF yanlış olaylarının %80–85'i tek
+   pencerelik (Ped2, Ped1, Avenue); IF'te %49–80. Test yalnız etkiyi ölçmek için kullanıldı.
+   Ped2 test, LOF, piksel maskesiyle: sarı yanlış 40 → 11, sarı doğru 19 → 14, yakalanan gerçek iz 47 → 45.
+   Kırmızı: 39 olayın 37'si doğru. Avenue'daki etkisi henüz ölçülmedi.
+4. Gerekçe (5.3): operatör dilindeki cümle fusion.py'de olay sütunlarından kurulur; rules.py değişmez.
